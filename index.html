@@ -210,7 +210,7 @@
       margin-bottom: 34px;
       opacity: 0;
       transform: translate3d(0, 26px, 0) scale(0.84);
-      animation: iconEnter 1.05s var(--apple-sheet) 0.08s forwards;
+      animation: iconEnter 0.85s var(--apple-sheet) 0.05s forwards;
     }
 
     .halo-ring {
@@ -314,7 +314,7 @@
       color: var(--ink);
       opacity: 0;
       transform: translate3d(0, 108%, 0);
-      animation: textRise 0.95s var(--apple-sheet) 0.24s forwards;
+      animation: textRise 0.80s var(--apple-sheet) 0.16s forwards;
     }
 
     .desc-mask {
@@ -333,14 +333,14 @@
       color: var(--ink-secondary);
       opacity: 0;
       transform: translate3d(0, 42%, 0);
-      animation: descRise 0.95s var(--apple-sheet) 0.36s forwards;
+      animation: descRise 0.80s var(--apple-sheet) 0.26s forwards;
     }
 
     /* Luminous Specular CTA Pill (matches Android LuminousCtaPill) */
     .cta-wrap {
       opacity: 0;
       transform: translate3d(0, 22px, 0) scale(0.94);
-      animation: ctaEnter 0.9s var(--apple-spring) 0.48s forwards;
+      animation: ctaEnter 0.78s var(--apple-spring) 0.36s forwards;
     }
 
     .cta-btn {
@@ -733,7 +733,7 @@
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const darkMedia = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
-      if (canvas && canvas.getContext && !reduceMotion) {
+      if (canvas && canvas.getContext) {
         const ctx = canvas.getContext('2d');
         let cw = 0, ch = 0, dpr = 1;
         let ptrX = -999, ptrY = -999;
@@ -747,26 +747,26 @@
         const RIPPLES = [];
         const METEORS = [];
         const STREAKS = [];
-        let nextMeteorAt = 1.1;
+        let nextMeteorAt = 0.25;
 
         function makePetal(spawnAnywhere) {
-          const depth = 0.35 + Math.random() * 0.75; // far -> near
+          const depth = 0.42 + Math.random() * 0.78; // far -> near
           return {
             x: spawnAnywhere ? Math.random() * cw : (Math.random() < 0.65 ? Math.random() * cw : cw + 40),
             y: spawnAnywhere ? Math.random() * ch : -30 - Math.random() * 120,
-            vx: -(0.32 + Math.random() * 0.55) * depth,
-            vy: (0.48 + Math.random() * 0.78) * depth,
+            vx: -(0.38 + Math.random() * 0.62) * depth,
+            vy: (0.52 + Math.random() * 0.85) * depth,
             wx: 0,
             wy: 0,
-            size: (6.5 + Math.random() * 7.5) * depth,
+            size: (8.5 + Math.random() * 12.5) * depth,
             rot: Math.random() * Math.PI * 2,
-            rotSpeed: (Math.random() - 0.5) * 0.022,
+            rotSpeed: (Math.random() - 0.5) * 0.024,
             tilt: Math.random() * Math.PI * 2,
-            tiltSpeed: 0.012 + Math.random() * 0.024,
+            tiltSpeed: 0.014 + Math.random() * 0.026,
             swayPhase: Math.random() * Math.PI * 2,
-            swayAmp: 0.28 + Math.random() * 0.45,
+            swayAmp: 0.34 + Math.random() * 0.48,
             depth: depth,
-            alpha: (0.09 + Math.random() * 0.16) * (0.65 + 0.45 * depth)
+            alpha: (0.16 + Math.random() * 0.20) * (0.68 + 0.42 * depth)
           };
         }
 
@@ -774,26 +774,28 @@
           return {
             x: Math.random() * (cw + 300),
             y: Math.random() * ch,
-            len: 55 + Math.random() * 110,
-            speed: 1.8 + Math.random() * 2.4,
-            alpha: 0.022 + Math.random() * 0.036
+            len: 75 + Math.random() * 145,
+            speed: 2.0 + Math.random() * 2.6,
+            alpha: 0.045 + Math.random() * 0.055
           };
         }
 
         function spawnMeteor() {
-          const startX = cw * (0.28 + Math.random() * 0.68);
-          const startY = ch * (0.04 + Math.random() * 0.26);
-          const angle = Math.PI * (0.74 + Math.random() * 0.09); // graceful diagonal down-left
-          const speed = 6.8 + Math.random() * 4.2;
+          // Glide cleanly across open upper-left or upper-right sky lanes, avoiding crossing directly behind text center
+          const useRight = Math.random() < 0.55;
+          const startX = useRight ? cw * (0.72 + Math.random() * 0.24) : cw * (0.28 + Math.random() * 0.18);
+          const startY = ch * (0.03 + Math.random() * 0.13);
+          const angle = Math.PI * (0.77 + Math.random() * 0.06);
+          const speed = 6.2 + Math.random() * 3.4;
           METEORS.push({
             x: startX,
             y: startY,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            len: 130 + Math.random() * 110,
+            len: 165 + Math.random() * 120,
             life: 0,
-            maxLife: 1.05 + Math.random() * 0.55,
-            alpha: 0.34 + Math.random() * 0.20
+            maxLife: 1.45 + Math.random() * 0.5,
+            alpha: 0.52 + Math.random() * 0.22
           });
         }
 
@@ -839,9 +841,9 @@
 
           // Outer broken celestial arc + fine degree ticks (slow clockwise)
           ctx.save();
-          ctx.rotate(t * 0.045);
-          ctx.lineWidth = 0.85;
-          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.055 * masterA).toFixed(4) + ')';
+          ctx.rotate(t * 0.05);
+          ctx.lineWidth = 1.0;
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.125 * masterA).toFixed(4) + ')';
           for (let i = 0; i < 3; i++) {
             const start = i * ((Math.PI * 2) / 3) + 0.18;
             ctx.beginPath();
@@ -850,25 +852,25 @@
           }
 
           // Fine cinema aperture ticks around outer ring
-          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.068 * masterA).toFixed(4) + ')';
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.15 * masterA).toFixed(4) + ')';
           for (let d = 0; d < 48; d++) {
             const ang = (d / 48) * Math.PI * 2;
             const major = d % 6 === 0;
-            const inner = r2 - (major ? 10 : 4.5);
+            const inner = r2 - (major ? 12 : 5);
             ctx.beginPath();
             ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
-            ctx.lineTo(Math.cos(ang) * (r2 + (major ? 3 : 0)), Math.sin(ang) * (r2 + (major ? 3 : 0)));
-            ctx.lineWidth = major ? 1.0 : 0.6;
+            ctx.lineTo(Math.cos(ang) * (r2 + (major ? 4 : 0)), Math.sin(ang) * (r2 + (major ? 4 : 0)));
+            ctx.lineWidth = major ? 1.2 : 0.7;
             ctx.stroke();
           }
           ctx.restore();
 
           // Inner delicate lens ring + diamond cardinal nodes (slow counter-clockwise)
           ctx.save();
-          ctx.rotate(-t * 0.065);
-          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.042 * masterA).toFixed(4) + ')';
-          ctx.lineWidth = 0.75;
-          ctx.setLineDash([4, 10]);
+          ctx.rotate(-t * 0.07);
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.105 * masterA).toFixed(4) + ')';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([4, 9]);
           ctx.beginPath();
           ctx.arc(0, 0, r1, 0, Math.PI * 2);
           ctx.stroke();
@@ -879,8 +881,8 @@
             const ang = k * Math.PI + 0.7;
             const nx = Math.cos(ang) * r1;
             const ny = Math.sin(ang) * r1;
-            const sr = 3.2;
-            ctx.fillStyle = 'rgba(' + rgb + ',' + (0.16 * masterA).toFixed(4) + ')';
+            const sr = 4.6;
+            ctx.fillStyle = 'rgba(' + rgb + ',' + (0.38 * masterA).toFixed(4) + ')';
             ctx.beginPath();
             ctx.moveTo(nx, ny - sr);
             ctx.quadraticCurveTo(nx, ny, nx + sr, ny);
@@ -892,8 +894,8 @@
           ctx.restore();
 
           // Ultra-faint diagonal shutter axis hairlines behind emblem
-          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.028 * masterA).toFixed(4) + ')';
-          ctx.lineWidth = 0.6;
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.065 * masterA).toFixed(4) + ')';
+          ctx.lineWidth = 0.7;
           for (let a = 0; a < 2; a++) {
             const ang = a * (Math.PI / 2) + Math.PI / 4;
             ctx.beginPath();
@@ -1133,10 +1135,24 @@
             ctx.stroke();
           }
 
-          requestAnimationFrame(renderAmbient);
+          if (!reduceMotion) {
+            requestAnimationFrame(renderAmbient);
+          }
         }
 
-        requestAnimationFrame(renderAmbient);
+        // Seed one graceful diagonal meteor slightly into flight so the sky feels alive immediately
+        spawnMeteor();
+        if (METEORS.length > 0) {
+          METEORS[0].life = 0.28;
+          METEORS[0].x += METEORS[0].vx * 14;
+          METEORS[0].y += METEORS[0].vy * 14;
+        }
+        nextMeteorAt = 3.8;
+        renderAmbient(performance.now());
+        window.addEventListener('load', () => {
+          updateHub();
+          if (reduceMotion) renderAmbient(performance.now());
+        }, { once: true });
       }
 
       // Silky 120fps damped spring pointer tilt & magnetic CTA pull
