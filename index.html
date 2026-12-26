@@ -724,7 +724,11 @@
         iconShell.classList.add('icon-bounce');
       });
 
-      // Silky subtle living ambient canvas (drifting monochrome silk waves, depth motes, gentle pointer glow)
+      // Monochrome Anime Cinema Canvas:
+      // 1) Glacial counter-rotating aperture astrolabe & film-gate ticks locked behind the app emblem
+      // 2) 3D-tumbling notched sakura / sumi-e petals riding a diagonal night breeze (+ cursor wind wake & click gust)
+      // 3) Rare Shinkai-style shooting star meteor streaks across the upper sky
+      // 4) Whisper-faint atmospheric wind/rain filaments
       const canvas = document.getElementById('ambientCanvas');
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const darkMedia = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
@@ -732,27 +736,194 @@
       if (canvas && canvas.getContext && !reduceMotion) {
         const ctx = canvas.getContext('2d');
         let cw = 0, ch = 0, dpr = 1;
-        let ptrX = 0.5, ptrY = 0.44;
-        let sPtrX = 0.5, sPtrY = 0.44;
+        let ptrX = -999, ptrY = -999;
+        let prevPtrX = -999, prevPtrY = -999;
+        let windVX = 0, windVY = 0;
+        let hubX = 0, hubY = 0;
         let t = 0;
 
-        const MOTES = [];
-        const MOTE_COUNT = 34;
+        const PETALS = [];
+        const BURST_PETALS = [];
+        const RIPPLES = [];
+        const METEORS = [];
+        const STREAKS = [];
+        let nextMeteorAt = 1.1;
 
-        function seedMotes() {
-          MOTES.length = 0;
-          for (let i = 0; i < MOTE_COUNT; i++) {
-            MOTES.push({
-              x: Math.random(),
-              y: Math.random(),
-              r: 0.7 + Math.random() * 1.9,
-              vy: 0.00018 + Math.random() * 0.00038,
-              vx: (Math.random() - 0.5) * 0.00014,
-              phase: Math.random() * Math.PI * 2,
-              depth: 0.35 + Math.random() * 0.65,
-              alpha: 0.06 + Math.random() * 0.14
-            });
+        function makePetal(spawnAnywhere) {
+          const depth = 0.35 + Math.random() * 0.75; // far -> near
+          return {
+            x: spawnAnywhere ? Math.random() * cw : (Math.random() < 0.65 ? Math.random() * cw : cw + 40),
+            y: spawnAnywhere ? Math.random() * ch : -30 - Math.random() * 120,
+            vx: -(0.32 + Math.random() * 0.55) * depth,
+            vy: (0.48 + Math.random() * 0.78) * depth,
+            wx: 0,
+            wy: 0,
+            size: (6.5 + Math.random() * 7.5) * depth,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.022,
+            tilt: Math.random() * Math.PI * 2,
+            tiltSpeed: 0.012 + Math.random() * 0.024,
+            swayPhase: Math.random() * Math.PI * 2,
+            swayAmp: 0.28 + Math.random() * 0.45,
+            depth: depth,
+            alpha: (0.09 + Math.random() * 0.16) * (0.65 + 0.45 * depth)
+          };
+        }
+
+        function makeStreak() {
+          return {
+            x: Math.random() * (cw + 300),
+            y: Math.random() * ch,
+            len: 55 + Math.random() * 110,
+            speed: 1.8 + Math.random() * 2.4,
+            alpha: 0.022 + Math.random() * 0.036
+          };
+        }
+
+        function spawnMeteor() {
+          const startX = cw * (0.28 + Math.random() * 0.68);
+          const startY = ch * (0.04 + Math.random() * 0.26);
+          const angle = Math.PI * (0.74 + Math.random() * 0.09); // graceful diagonal down-left
+          const speed = 6.8 + Math.random() * 4.2;
+          METEORS.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 130 + Math.random() * 110,
+            life: 0,
+            maxLife: 1.05 + Math.random() * 0.55,
+            alpha: 0.34 + Math.random() * 0.20
+          });
+        }
+
+        function drawSakuraPetal(p, rgb, isDark) {
+          const s = p.size;
+          const flip = 0.24 + 0.76 * Math.abs(Math.cos(p.tilt));
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, flip);
+
+          // Authentic notched-tip cherry blossom petal silhouette
+          ctx.beginPath();
+          ctx.moveTo(0, s * 0.78);
+          ctx.bezierCurveTo(-s * 0.62, s * 0.34, -s * 0.66, -s * 0.34, -s * 0.16, -s * 0.68);
+          ctx.quadraticCurveTo(-s * 0.05, -s * 0.48, 0, -s * 0.40);
+          ctx.quadraticCurveTo(s * 0.05, -s * 0.48, s * 0.16, -s * 0.68);
+          ctx.bezierCurveTo(s * 0.66, -s * 0.34, s * 0.62, s * 0.34, 0, s * 0.78);
+          ctx.closePath();
+
+          const grad = ctx.createLinearGradient(0, -s * 0.7, 0, s * 0.78);
+          const a = p.alpha * (isDark ? 1 : 0.88);
+          grad.addColorStop(0, 'rgba(' + rgb + ',' + (a * 1.15).toFixed(4) + ')');
+          grad.addColorStop(0.58, 'rgba(' + rgb + ',' + (a * 0.68).toFixed(4) + ')');
+          grad.addColorStop(1, 'rgba(' + rgb + ',' + (a * 0.18).toFixed(4) + ')');
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (a * 0.42).toFixed(4) + ')';
+          ctx.lineWidth = 0.55;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawAstrolabe(cx, cy, rgb, isDark) {
+          const baseR = Math.min(cw, ch) * 0.31;
+          const r1 = Math.max(126, Math.min(baseR, 260));
+          const r2 = r1 * 1.32;
+          const masterA = isDark ? 1 : 0.9;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Outer broken celestial arc + fine degree ticks (slow clockwise)
+          ctx.save();
+          ctx.rotate(t * 0.045);
+          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.055 * masterA).toFixed(4) + ')';
+          for (let i = 0; i < 3; i++) {
+            const start = i * ((Math.PI * 2) / 3) + 0.18;
+            ctx.beginPath();
+            ctx.arc(0, 0, r2, start, start + 1.18);
+            ctx.stroke();
           }
+
+          // Fine cinema aperture ticks around outer ring
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.068 * masterA).toFixed(4) + ')';
+          for (let d = 0; d < 48; d++) {
+            const ang = (d / 48) * Math.PI * 2;
+            const major = d % 6 === 0;
+            const inner = r2 - (major ? 10 : 4.5);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+            ctx.lineTo(Math.cos(ang) * (r2 + (major ? 3 : 0)), Math.sin(ang) * (r2 + (major ? 3 : 0)));
+            ctx.lineWidth = major ? 1.0 : 0.6;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Inner delicate lens ring + diamond cardinal nodes (slow counter-clockwise)
+          ctx.save();
+          ctx.rotate(-t * 0.065);
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.042 * masterA).toFixed(4) + ')';
+          ctx.lineWidth = 0.75;
+          ctx.setLineDash([4, 10]);
+          ctx.beginPath();
+          ctx.arc(0, 0, r1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Tiny 4-point cinema star nodes orbiting on the inner ring
+          for (let k = 0; k < 2; k++) {
+            const ang = k * Math.PI + 0.7;
+            const nx = Math.cos(ang) * r1;
+            const ny = Math.sin(ang) * r1;
+            const sr = 3.2;
+            ctx.fillStyle = 'rgba(' + rgb + ',' + (0.16 * masterA).toFixed(4) + ')';
+            ctx.beginPath();
+            ctx.moveTo(nx, ny - sr);
+            ctx.quadraticCurveTo(nx, ny, nx + sr, ny);
+            ctx.quadraticCurveTo(nx, ny, nx, ny + sr);
+            ctx.quadraticCurveTo(nx, ny, nx - sr, ny);
+            ctx.quadraticCurveTo(nx, ny, nx, ny - sr);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Ultra-faint diagonal shutter axis hairlines behind emblem
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.028 * masterA).toFixed(4) + ')';
+          ctx.lineWidth = 0.6;
+          for (let a = 0; a < 2; a++) {
+            const ang = a * (Math.PI / 2) + Math.PI / 4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (r1 * 0.56), Math.sin(ang) * (r1 * 0.56));
+            ctx.lineTo(Math.cos(ang) * (r2 * 1.16), Math.sin(ang) * (r2 * 1.16));
+            ctx.moveTo(-Math.cos(ang) * (r1 * 0.56), -Math.sin(ang) * (r1 * 0.56));
+            ctx.lineTo(-Math.cos(ang) * (r2 * 1.16), -Math.sin(ang) * (r2 * 1.16));
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        function updateHub() {
+          const rect = iconTilt.getBoundingClientRect();
+          if (rect.width > 0) {
+            hubX = rect.left + rect.width * 0.5;
+            hubY = rect.top + rect.height * 0.5;
+          } else {
+            hubX = cw * 0.5;
+            hubY = ch * 0.38;
+          }
+        }
+
+        function seedScene() {
+          PETALS.length = 0;
+          STREAKS.length = 0;
+          const petalCount = cw < 640 ? 15 : 24;
+          for (let i = 0; i < petalCount; i++) PETALS.push(makePetal(true));
+          for (let i = 0; i < 14; i++) STREAKS.push(makeStreak());
         }
 
         function resizeCanvas() {
@@ -762,87 +933,204 @@
           canvas.width = Math.max(1, Math.floor(cw * dpr));
           canvas.height = Math.max(1, Math.floor(ch * dpr));
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          updateHub();
+          if (PETALS.length === 0) seedScene();
         }
 
-        seedMotes();
         resizeCanvas();
-        window.addEventListener('resize', resizeCanvas, { passive: true });
+        window.addEventListener('resize', () => { resizeCanvas(); seedScene(); }, { passive: true });
         window.addEventListener('pointermove', (e) => {
-          ptrX = e.clientX / (cw || 1);
-          ptrY = e.clientY / (ch || 1);
+          if (prevPtrX > -500) {
+            windVX = (e.clientX - prevPtrX) * 0.35;
+            windVY = (e.clientY - prevPtrY) * 0.35;
+          }
+          prevPtrX = ptrX = e.clientX;
+          prevPtrY = ptrY = e.clientY;
         }, { passive: true });
 
-        function renderAmbient() {
-          t += 0.0065;
-          sPtrX += (ptrX - sPtrX) * 0.045;
-          sPtrY += (ptrY - sPtrY) * 0.045;
+        // Clicking empty canvas spawns a calm gust of ink sakura petals + whisper ripple ring
+        window.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('#downloadBtn')) return;
+          RIPPLES.push({ x: e.clientX, y: e.clientY, r: 6, life: 0, maxLife: 1.05 });
+          const count = 6;
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+            const spd = 1.1 + Math.random() * 1.9;
+            BURST_PETALS.push({
+              x: e.clientX,
+              y: e.clientY,
+              vx: Math.cos(ang) * spd - 0.4,
+              vy: Math.sin(ang) * spd - 0.3,
+              wx: 0,
+              wy: 0,
+              size: 6 + Math.random() * 6,
+              rot: Math.random() * Math.PI * 2,
+              rotSpeed: (Math.random() - 0.5) * 0.08,
+              tilt: Math.random() * Math.PI * 2,
+              tiltSpeed: 0.03 + Math.random() * 0.04,
+              alpha: 0.24,
+              life: 0,
+              maxLife: 1.9 + Math.random() * 0.9
+            });
+          }
+        }, { passive: true });
+
+        let lastTs = performance.now();
+        function renderAmbient(now) {
+          const dt = Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000));
+          lastTs = now;
+          t += dt;
+          windVX *= 0.90;
+          windVY *= 0.90;
+
+          if (t < 1.8) updateHub(); // keep locked cleanly during emblem entrance animation
+
           const isDark = darkMedia ? darkMedia.matches : true;
-          const rgb = isDark ? '255,255,255' : '14,14,18';
+          const rgb = isDark ? '255,255,255' : '12,12,16';
 
           ctx.clearRect(0, 0, cw, ch);
 
-          // 1) Whisper-soft cursor atmospheric halo
-          const gx = sPtrX * cw;
-          const gy = sPtrY * ch;
-          const gr = Math.max(cw, ch) * 0.38;
-          const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
-          glow.addColorStop(0, 'rgba(' + rgb + ',' + (isDark ? 0.055 : 0.036) + ')');
-          glow.addColorStop(0.5, 'rgba(' + rgb + ',' + (isDark ? 0.018 : 0.012) + ')');
-          glow.addColorStop(1, 'rgba(' + rgb + ',0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, cw, ch);
+          // 1) Glacial rotating anime aperture / celestial rings behind app icon
+          drawAstrolabe(hubX, hubY, rgb, isDark);
 
-          // 2) Flowing monochrome silk wave ribbons (extremely subtle, calm motion)
-          const waves = isDark
-            ? [
-                { yBase: 0.36, amp: 46, freq: 0.0022, speed: 0.9, alpha: 0.042, w: 1.0 },
-                { yBase: 0.54, amp: 58, freq: 0.0018, speed: -0.65, alpha: 0.032, w: 1.2 },
-                { yBase: 0.69, amp: 38, freq: 0.0027, speed: 0.5, alpha: 0.024, w: 0.9 }
-              ]
-            : [
-                { yBase: 0.36, amp: 44, freq: 0.0022, speed: 0.9, alpha: 0.048, w: 1.0 },
-                { yBase: 0.54, amp: 56, freq: 0.0018, speed: -0.65, alpha: 0.036, w: 1.2 },
-                { yBase: 0.69, amp: 36, freq: 0.0027, speed: 0.5, alpha: 0.028, w: 0.9 }
-              ];
-
-          for (let i = 0; i < waves.length; i++) {
-            const wv = waves[i];
-            ctx.beginPath();
-            const step = Math.max(24, cw / 36);
-            const pShift = (sPtrY - 0.5) * 32 * (i + 1) * 0.35;
-            for (let x = -step; x <= cw + step; x += step) {
-              const y =
-                ch * wv.yBase +
-                pShift +
-                Math.sin(x * wv.freq + t * wv.speed + i * 1.9) * wv.amp +
-                Math.cos(x * wv.freq * 0.55 - t * 0.4 + i) * (wv.amp * 0.42);
-              if (x === -step) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+          // 2) Whisper-faint diagonal atmospheric wind/rain filaments
+          ctx.lineCap = 'round';
+          for (let i = 0; i < STREAKS.length; i++) {
+            const st = STREAKS[i];
+            st.x -= st.speed * 0.62 * (dt * 60);
+            st.y += st.speed * 1.12 * (dt * 60);
+            if (st.y > ch + st.len || st.x < -st.len) {
+              if (Math.random() < 0.5) {
+                st.x = Math.random() * (cw + 220);
+                st.y = -st.len;
+              } else {
+                st.x = cw + st.len;
+                st.y = Math.random() * ch * 0.7;
+              }
             }
-            ctx.strokeStyle = 'rgba(' + rgb + ',' + wv.alpha + ')';
-            ctx.lineWidth = wv.w;
+            const g = ctx.createLinearGradient(st.x, st.y, st.x + st.len * 0.42, st.y - st.len * 0.78);
+            g.addColorStop(0, 'rgba(' + rgb + ',0)');
+            g.addColorStop(0.5, 'rgba(' + rgb + ',' + (st.alpha * (isDark ? 1 : 0.85)).toFixed(4) + ')');
+            g.addColorStop(1, 'rgba(' + rgb + ',0)');
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(st.x, st.y);
+            ctx.lineTo(st.x + st.len * 0.42, st.y - st.len * 0.78);
             ctx.stroke();
           }
 
-          // 3) Delicate floating bokeh light motes with parallax
-          for (let i = 0; i < MOTES.length; i++) {
-            const m = MOTES[i];
-            m.y -= m.vy;
-            m.x += m.vx + Math.sin(t * 0.7 + m.phase) * 0.00012;
-            if (m.y < -0.04) { m.y = 1.04; m.x = Math.random(); }
-            if (m.x < -0.04) m.x = 1.04;
-            if (m.x > 1.04) m.x = -0.04;
+          // 3) Rare Shinkai-style shooting star meteors
+          if (t >= nextMeteorAt) {
+            spawnMeteor();
+            nextMeteorAt = t + 4.4 + Math.random() * 4.2;
+          }
+          for (let i = METEORS.length - 1; i >= 0; i--) {
+            const mt = METEORS[i];
+            mt.life += dt;
+            mt.x += mt.vx * (dt * 60);
+            mt.y += mt.vy * (dt * 60);
+            const prog = mt.life / mt.maxLife;
+            if (prog >= 1) {
+              METEORS.splice(i, 1);
+              continue;
+            }
+            const env = Math.sin(prog * Math.PI);
+            const mag = Math.hypot(mt.vx, mt.vy) || 1;
+            const tailX = mt.x - (mt.vx / mag) * mt.len;
+            const tailY = mt.y - (mt.vy / mag) * mt.len;
+            const a = mt.alpha * env * (isDark ? 1 : 0.72);
 
-            const px = (m.x + (sPtrX - 0.5) * -0.045 * m.depth) * cw;
-            const py = (m.y + (sPtrY - 0.5) * -0.045 * m.depth) * ch;
-            const breathe = 0.65 + 0.35 * Math.sin(t * 1.5 + m.phase);
-            const edgeFade = Math.min(1, Math.min(m.y, 1 - m.y) * 5.2);
-            const a = m.alpha * breathe * Math.max(0, edgeFade) * (isDark ? 1 : 0.75);
+            const mg = ctx.createLinearGradient(mt.x, mt.y, tailX, tailY);
+            mg.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(4) + ')');
+            mg.addColorStop(0.22, 'rgba(' + rgb + ',' + (a * 0.48).toFixed(4) + ')');
+            mg.addColorStop(1, 'rgba(' + rgb + ',0)');
 
+            ctx.strokeStyle = mg;
+            ctx.lineWidth = 1.4;
             ctx.beginPath();
-            ctx.arc(px, py, m.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(4) + ')';
+            ctx.moveTo(mt.x, mt.y);
+            ctx.lineTo(tailX, tailY);
+            ctx.stroke();
+
+            // Tiny luminous pinpoint head
+            ctx.fillStyle = 'rgba(' + rgb + ',' + (a * 1.15).toFixed(4) + ')';
+            ctx.beginPath();
+            ctx.arc(mt.x, mt.y, 1.5, 0, Math.PI * 2);
             ctx.fill();
+          }
+
+          // 4) Ambient 3D-tumbling monochrome sakura petals with cursor wind wake
+          const fScale = dt * 60;
+          for (let i = 0; i < PETALS.length; i++) {
+            const p = PETALS[i];
+            const sway = Math.sin(t * 1.15 + p.swayPhase) * p.swayAmp;
+
+            if (ptrX > -500) {
+              const dx = p.x - ptrX;
+              const dy = p.y - ptrY;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 130 && dist > 1) {
+                const push = (1 - dist / 130) * 0.22 * p.depth;
+                p.wx += (dx / dist) * push + windVX * 0.045 * (1 - dist / 130);
+                p.wy += (dy / dist) * push + windVY * 0.045 * (1 - dist / 130);
+              }
+            }
+
+            p.wx *= 0.94;
+            p.wy *= 0.94;
+            p.x += (p.vx + sway * 0.35 + p.wx) * fScale;
+            p.y += (p.vy + p.wy) * fScale;
+            p.rot += (p.rotSpeed + p.wx * 0.01) * fScale;
+            p.tilt += p.tiltSpeed * fScale;
+
+            if (p.y > ch + 30 || p.x < -40) {
+              PETALS[i] = makePetal(false);
+            } else {
+              drawSakuraPetal(p, rgb, isDark);
+            }
+          }
+
+          // 5) Click-triggered blossom gust petals
+          for (let i = BURST_PETALS.length - 1; i >= 0; i--) {
+            const bp = BURST_PETALS[i];
+            bp.life += dt;
+            const prog = bp.life / bp.maxLife;
+            if (prog >= 1) {
+              BURST_PETALS.splice(i, 1);
+              continue;
+            }
+            bp.vx *= 0.97;
+            bp.vy = bp.vy * 0.97 + 0.028;
+            bp.x += bp.vx * fScale;
+            bp.y += bp.vy * fScale;
+            bp.rot += bp.rotSpeed * fScale;
+            bp.tilt += bp.tiltSpeed * fScale;
+            drawSakuraPetal({
+              x: bp.x,
+              y: bp.y,
+              size: bp.size,
+              rot: bp.rot,
+              tilt: bp.tilt,
+              alpha: bp.alpha * (1 - prog) * (1 - prog)
+            }, rgb, isDark);
+          }
+
+          // 6) Quiet expanding click wind-ripple rings
+          for (let i = RIPPLES.length - 1; i >= 0; i--) {
+            const rp = RIPPLES[i];
+            rp.life += dt;
+            const prog = rp.life / rp.maxLife;
+            if (prog >= 1) {
+              RIPPLES.splice(i, 1);
+              continue;
+            }
+            const eased = 1 - Math.pow(1 - prog, 3);
+            ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.14 * (1 - prog) * (isDark ? 1 : 0.85)).toFixed(4) + ')';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r + eased * 78, 0, Math.PI * 2);
+            ctx.stroke();
           }
 
           requestAnimationFrame(renderAmbient);
