@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.90"
+        android:scaleY="0.90"
+        android:translateX="1.0"
+        android:translateY="0.5">
+
+        <!-- Soft ambient drop shadow behind emblem -->
+        <path
+            android:fillColor="#55000000"
+            android:pathData="M34.5,75.0 L50.5,32.5 C51.7,29.3 55.6,28.9 57.6,31.5 L77.5,53.6 C79.1,55.4 78.8,58.1 77.0,59.5 L56.8,75.8 C54.9,77.3 52.0,76.7 51.0,74.5 L48.5,69.0 L41.5,76.2 C39.3,78.4 33.4,78.0 34.5,75.0 Z" />
+
+        <!-- Back facet: brushed silver Play chevron (forms right side of A + Play arrow) -->
+        <path android:pathData="M54.2,32.4 C55.4,31.2 57.4,31.4 58.4,32.8 L75.6,51.6 C77.1,53.3 76.9,55.9 75.1,57.4 L56.4,72.6 C54.8,73.9 52.4,73.3 51.6,71.4 L49.6,66.6 C49.1,65.4 49.5,64.0 50.5,63.2 L62.6,54.0 C63.4,53.4 63.5,52.3 62.8,51.6 L53.0,42.0 C51.8,40.8 51.6,38.9 52.4,37.4 L54.2,32.4 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="52"
+                    android:startY="31"
+                    android:endX="74"
+                    android:endY="73"
+                    android:type="linear">
+                    <item android:color="#FFD4D4DC" android:offset="0.0" />
+                    <item android:color="#FF9696A1" android:offset="0.56" />
+                    <item android:color="#FF63636D" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Deep crease shadow cast by front blade onto silver chevron -->
+        <path
+            android:fillColor="#66000000"
+            android:pathData="M48.5,55.0 L56.5,39.0 L59.0,43.0 L51.5,58.0 Z" />
+
+        <!-- Front facet: platinum-white blade (forms left leg + rounded apex of A + Play spine) -->
+        <path android:pathData="M32.6,71.6 C31.8,73.8 33.6,76.0 35.9,75.6 L40.6,74.8 C42.1,74.5 43.3,73.5 43.9,72.0 L57.2,37.4 C58.3,34.4 56.7,31.0 53.6,30.3 C51.4,29.8 49.2,31.0 48.3,33.1 L32.6,71.6 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="46"
+                    android:startY="30"
+                    android:endX="36"
+                    android:endY="76"
+                    android:type="linear">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFF0F0F5" android:offset="0.55" />
+                    <item android:color="#FFC9C9D2" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Subtle precision specular edge along front blade -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#88FFFFFF"
+            android:strokeWidth="0.9"
+            android:strokeLineCap="round"
+            android:pathData="M49.5,34.8 L35.4,69.5" />
+
+        <!-- Detached crisp floating crossbar dot/bar (creates clean negative-space cut in both full & themed icons!) -->
+        <path android:pathData="M50.0,55.6 C48.4,55.6 47.1,56.9 47.1,58.5 C47.1,60.1 48.4,61.4 50.0,61.4 L55.4,61.4 C57.0,61.4 58.3,60.1 58.3,58.5 C58.3,56.9 57.0,55.6 55.4,55.6 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="47"
+                    android:startY="55"
+                    android:endX="58"
+                    android:endY="62"
+                    android:type="linear">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFDADAE2" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Signature 4-point cinema sparkle star -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M71.0,29.5 C71.3,32.1 72.0,32.8 74.6,33.1 C72.0,33.4 71.3,34.1 71.0,36.7 C70.7,34.1 70.0,33.4 67.4,33.1 C70.0,32.8 70.7,32.1 71.0,29.5 Z" />
+    </group>
+</vector>

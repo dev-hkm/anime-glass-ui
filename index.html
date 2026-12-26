@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F7F7F9" media="(prefers-color-scheme: light)" />
+  <title>AnimeVietsub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F7F9;
+      --surface: #FFFFFF;
+      --ink: #0A0A0C;
+      --ink-secondary: #56565F;
+      --border: rgba(10, 10, 12, 0.08);
+      --glass-fill: rgba(255, 255, 255, 0.72);
+      --glass-rim: rgba(255, 255, 255, 0.92);
+      --cta-bg: #0A0A0C;
+      --cta-fg: #FFFFFF;
+      --cta-shadow: 0 18px 42px -12px rgba(10, 10, 12, 0.34), 0 4px 14px -4px rgba(10, 10, 12, 0.16);
+      --icon-shadow: 0 28px 60px -18px rgba(10, 10, 12, 0.32), 0 10px 24px -10px rgba(10, 10, 12, 0.18);
+      --orb-a: rgba(10, 10, 12, 0.06);
+      --orb-b: rgba(10, 10, 12, 0.045);
+      --sheen: rgba(255, 255, 255, 0.22);
+      --halo-ring: rgba(10, 10, 12, 0.08);
+      --grain-opacity: 0.028;
+      --apple-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --apple-silk: cubic-bezier(0.28, 0.11, 0.14, 1);
+      --apple-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B0B0D;
+        --surface: #141418;
+        --ink: #F7F7FA;
+        --ink-secondary: #A0A0AC;
+        --border: rgba(255, 255, 255, 0.11);
+        --glass-fill: rgba(22, 22, 28, 0.68);
+        --glass-rim: rgba(255, 255, 255, 0.26);
+        --cta-bg: #F7F7FA;
+        --cta-fg: #0B0B0D;
+        --cta-shadow: 0 20px 50px -14px rgba(255, 255, 255, 0.20), 0 6px 20px -6px rgba(0, 0, 0, 0.70);
+        --icon-shadow: 0 32px 72px -18px rgba(0, 0, 0, 0.85), 0 12px 28px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+        --orb-a: rgba(255, 255, 255, 0.075);
+        --orb-b: rgba(255, 255, 255, 0.045);
+        --sheen: rgba(10, 10, 12, 0.16);
+        --halo-ring: rgba(255, 255, 255, 0.10);
+        --grain-opacity: 0.036;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Nunito', 'Urbanist', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Ambient optical atmosphere */
+    .atmosphere {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .orb-1 {
+      width: min(68vw, 620px);
+      height: min(68vw, 620px);
+      top: -18%;
+      left: 50%;
+      margin-left: calc(min(68vw, 620px) * -0.5);
+      background: radial-gradient(circle, var(--orb-a) 0%, transparent 68%);
+      animation: driftA 16s var(--apple-silk) infinite alternate;
+    }
+
+    .orb-2 {
+      width: min(56vw, 520px);
+      height: min(56vw, 520px);
+      bottom: -20%;
+      right: -8%;
+      background: radial-gradient(circle, var(--orb-b) 0%, transparent 66%);
+      animation: driftB 19s var(--apple-silk) infinite alternate;
+    }
+
+    /* Whisper-subtle cinema spotlight sweep */
+    .sweep-beam {
+      position: absolute;
+      top: -30%;
+      left: -40%;
+      width: 55%;
+      height: 160%;
+      background: linear-gradient(
+        112deg,
+        transparent 0%,
+        transparent 40%,
+        var(--orb-b) 50%,
+        transparent 60%,
+        transparent 100%
+      );
+      transform: translate3d(-20%, 0, 0) skewX(-10deg);
+      animation: ambientBeam 11s var(--apple-silk) infinite;
+      will-change: transform, opacity;
+    }
+
+    /* Fine tactile film grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Single non-scrolling viewport stage */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      text-align: center;
+      perspective: 1100px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    /* Emblem hero with orbital halo + magnetic 3D glass tilt */
+    .icon-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 34px;
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.84);
+      animation: iconEnter 1.05s var(--apple-sheet) 0.08s forwards;
+    }
+
+    .halo-ring {
+      position: absolute;
+      width: 158px;
+      height: 158px;
+      border-radius: 36%;
+      border: 1px solid var(--halo-ring);
+      opacity: 0;
+      transform: scale(0.86);
+      animation: haloPulse 5.4s var(--apple-silk) 0.65s infinite;
+      pointer-events: none;
+    }
+
+    .halo-ring.outer {
+      width: 196px;
+      height: 196px;
+      border-radius: 38%;
+      animation-delay: 1.55s;
+    }
+
+    .icon-tilt {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      border-radius: 26%;
+      transform-style: preserve-3d;
+      will-change: transform;
+      cursor: pointer;
+    }
+
+    .icon-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 26%;
+      overflow: hidden;
+      box-shadow: var(--icon-shadow);
+      background: #0E0E12;
+      transition: transform 0.35s var(--apple-spring);
+    }
+
+    .icon-tilt:active .icon-shell {
+      transform: scale(0.92);
+    }
+
+    .icon-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Specular glass glare tracking cursor */
+    .icon-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: 26%;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 30%) var(--my, 20%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.08) 34%,
+        transparent 64%
+      );
+      opacity: 0.72;
+      mix-blend-mode: screen;
+      transition: opacity 0.4s var(--apple-silk);
+    }
+
+    /* Subtle Fresnel top rim on icon */
+    .icon-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: 26%;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      mask-image: linear-gradient(155deg, #000 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.5) 100%);
+      -webkit-mask-image: linear-gradient(155deg, #000 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.5) 100%);
+    }
+
+    /* Subtle twinkle on the 4-point cinema star */
+    .star-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starTwinkle 4.2s var(--apple-silk) 0.9s infinite;
+    }
+
+    /* Masked typography entrance */
+    .title-mask {
+      overflow: hidden;
+      padding: 4px 12px 6px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-family: 'Urbanist', 'Nunito', sans-serif;
+      font-size: clamp(2.45rem, 6.2vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.036em;
+      line-height: 1.06;
+      color: var(--ink);
+      opacity: 0;
+      transform: translate3d(0, 108%, 0);
+      animation: textRise 0.95s var(--apple-sheet) 0.24s forwards;
+    }
+
+    .desc-mask {
+      overflow: hidden;
+      padding: 2px 8px 6px;
+      margin-bottom: 40px;
+      max-width: 390px;
+    }
+
+    .description {
+      font-family: 'Nunito', sans-serif;
+      font-size: clamp(0.98rem, 2.2vw, 1.08rem);
+      font-weight: 500;
+      line-height: 1.56;
+      letter-spacing: -0.005em;
+      color: var(--ink-secondary);
+      opacity: 0;
+      transform: translate3d(0, 42%, 0);
+      animation: descRise 0.95s var(--apple-sheet) 0.36s forwards;
+    }
+
+    /* Luminous Specular CTA Pill (matches Android LuminousCtaPill) */
+    .cta-wrap {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.94);
+      animation: ctaEnter 0.9s var(--apple-spring) 0.48s forwards;
+    }
+
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      height: 58px;
+      min-width: 212px;
+      padding: 0 32px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      font-family: 'Nunito', 'Urbanist', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: var(--cta-shadow);
+      will-change: transform;
+      transition: box-shadow 0.35s var(--apple-sheet), transform 0.28s var(--apple-spring), opacity 0.25s ease;
+    }
+
+    /* Inner specular top catchlight */
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 48%);
+      pointer-events: none;
+    }
+
+    /* Diagonal liquid sheen sweep on hover & idle breath */
+    .cta-sheen {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 64%;
+      height: 100%;
+      background: linear-gradient(
+        108deg,
+        transparent 0%,
+        var(--sheen) 50%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      pointer-events: none;
+      animation: pillSheen 6.2s var(--apple-silk) 1.4s infinite;
+    }
+
+    .cta-btn:hover {
+      box-shadow: var(--cta-shadow), 0 0 0 6px var(--halo-ring);
+    }
+
+    .cta-btn:hover .cta-sheen {
+      animation: hoverSheen 0.72s var(--apple-sheet) 1;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.94) !important;
+    }
+
+    .cta-icon {
+      position: relative;
+      width: 19px;
+      height: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cta-icon svg {
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      transition: opacity 0.26s var(--apple-silk), transform 0.38s var(--apple-spring);
+    }
+
+    .cta-icon .ic-spin {
+      opacity: 0;
+      transform: scale(0.55);
+      animation: spinRotate 0.85s linear infinite;
+    }
+
+    @keyframes spinRotate {
+      to { rotate: 360deg; }
+    }
+
+    .cta-icon .ic-check {
+      opacity: 0;
+      transform: scale(0.55);
+    }
+
+    .cta-btn[data-state="loading"] .ic-arrow {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.65);
+    }
+    .cta-btn[data-state="loading"] .ic-spin {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cta-btn[data-state="done"] .ic-arrow {
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.65);
+    }
+    .cta-btn[data-state="done"] .ic-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .cta-label {
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes iconEnter {
+      0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.84); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes textRise {
+      0% { opacity: 0; transform: translate3d(0, 108%, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes descRise {
+      0% { opacity: 0; transform: translate3d(0, 42%, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes ctaEnter {
+      0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    @keyframes haloPulse {
+      0% { opacity: 0; transform: scale(0.82); }
+      32% { opacity: 0.72; }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+
+    @keyframes driftA {
+      0% { transform: translate3d(-6%, -2%, 0) scale(1); }
+      100% { transform: translate3d(6%, 8%, 0) scale(1.08); }
+    }
+
+    @keyframes driftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-12%, -10%, 0) scale(1.10); }
+    }
+
+    @keyframes ambientBeam {
+      0% { transform: translate3d(-50%, 0, 0) skewX(-10deg); opacity: 0; }
+      18% { opacity: 0.85; }
+      55% { opacity: 0.55; }
+      85%, 100% { transform: translate3d(260%, 0, 0) skewX(-10deg); opacity: 0; }
+    }
+
+    @keyframes pillSheen {
+      0%, 62% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes hoverSheen {
+      0% { left: -90%; }
+      100% { left: 150%; }
+    }
+
+    @keyframes starTwinkle {
+      0%, 68%, 100% { opacity: 0.92; transform: scale(1) rotate(0deg); }
+      82% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Icon click bounce */
+    .icon-bounce {
+      animation: iconBounce 0.52s var(--apple-spring) !important;
+    }
+
+    @keyframes iconBounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.90) rotate(-3deg); }
+      65% { transform: scale(1.05) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @media (max-width: 480px) {
+      .icon-stage { margin-bottom: 28px; }
+      .icon-tilt { width: 98px; height: 98px; }
+      .halo-ring { width: 144px; height: 144px; }
+      .halo-ring.outer { width: 178px; height: 178px; }
+      .desc-mask { margin-bottom: 34px; }
+      .cta-btn { height: 54px; min-width: 198px; padding: 0 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .sweep-beam, .halo-ring, .cta-sheen, .star-sparkle {
+        animation: none !important;
+      }
+      .icon-stage, .title, .description, .cta-wrap {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="sweep-beam"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="stack">
+      <!-- App Icon Emblem (1:1 vector replica of Android launcher icon) -->
+      <div class="icon-stage">
+        <div class="halo-ring" aria-hidden="true"></div>
+        <div class="halo-ring outer" aria-hidden="true"></div>
+        <div class="icon-tilt" id="iconTilt" role="presentation">
+          <div class="icon-shell" id="iconShell">
+            <svg class="icon-svg" viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg" aria-label="AnimeVietsub logo">
+              <defs>
+                <linearGradient id="bgGrad" x1="12" y1="6" x2="98" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#24242C" />
+                  <stop offset="50%" stop-color="#0E0E12" />
+                  <stop offset="100%" stop-color="#050507" />
+                </linearGradient>
+                <radialGradient id="haloGrad" cx="53" cy="48" r="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+                  <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="silverGrad" x1="52" y1="31" x2="74" y2="73" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D4D4DC" />
+                  <stop offset="56%" stop-color="#9696A1" />
+                  <stop offset="100%" stop-color="#63636D" />
+                </linearGradient>
+                <linearGradient id="bladeGrad" x1="46" y1="30" x2="36" y2="76" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="55%" stop-color="#F0F0F5" />
+                  <stop offset="100%" stop-color="#C9C9D2" />
+                </linearGradient>
+                <linearGradient id="barGrad" x1="47" y1="55" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="100%" stop-color="#DADAE2" />
+                </linearGradient>
+              </defs>
+              <rect width="108" height="108" fill="url(#bgGrad)" />
+              <circle cx="54" cy="54" r="42" fill="url(#haloGrad)" />
+              <path d="M0 0 L58 0 L20 108 L0 108 Z" fill="#FFFFFF" fill-opacity="0.043" />
+              <g transform="translate(55, 54.5) scale(0.96) translate(-54, -54)">
+                <path fill="#000000" fill-opacity="0.33" d="M34.5 75.0 L50.5 32.5 C51.7 29.3 55.6 28.9 57.6 31.5 L77.5 53.6 C79.1 55.4 78.8 58.1 77.0 59.5 L56.8 75.8 C54.9 77.3 52.0 76.7 51.0 74.5 L48.5 69.0 L41.5 76.2 C39.3 78.4 33.4 78.0 34.5 75.0 Z" />
+                <path fill="url(#silverGrad)" d="M54.2 32.4 C55.4 31.2 57.4 31.4 58.4 32.8 L75.6 51.6 C77.1 53.3 76.9 55.9 75.1 57.4 L56.4 72.6 C54.8 73.9 52.4 73.3 51.6 71.4 L49.6 66.6 C49.1 65.4 49.5 64.0 50.5 63.2 L62.6 54.0 C63.4 53.4 63.5 52.3 62.8 51.6 L53.0 42.0 C51.8 40.8 51.6 38.9 52.4 37.4 L54.2 32.4 Z" />
+                <path fill="#000000" fill-opacity="0.40" d="M48.5 55.0 L56.5 39.0 L59.0 43.0 L51.5 58.0 Z" />
+                <path fill="url(#bladeGrad)" d="M32.6 71.6 C31.8 73.8 33.6 76.0 35.9 75.6 L40.6 74.8 C42.1 74.5 43.3 73.5 43.9 72.0 L57.2 37.4 C58.3 34.4 56.7 31.0 53.6 30.3 C51.4 29.8 49.2 31.0 48.3 33.1 L32.6 71.6 Z" />
+                <path fill="none" stroke="#FFFFFF" stroke-opacity="0.53" stroke-width="0.9" stroke-linecap="round" d="M49.5 34.8 L35.4 69.5" />
+                <path fill="url(#barGrad)" d="M50.0 55.6 C48.4 55.6 47.1 56.9 47.1 58.5 C47.1 60.1 48.4 61.4 50.0 61.4 L55.4 61.4 C57.0 61.4 58.3 60.1 58.3 58.5 C58.3 56.9 57.0 55.6 55.4 55.6 Z" />
+                <path class="star-sparkle" fill="#FFFFFF" d="M71.0 29.5 C71.3 32.1 72.0 32.8 74.6 33.1 C72.0 33.4 71.3 34.1 71.0 36.7 C70.7 34.1 70.0 33.4 67.4 33.1 C70.0 32.8 70.7 32.1 71.0 29.5 Z" />
+              </g>
+            </svg>
+            <div class="icon-glare" id="iconGlare"></div>
+            <div class="icon-rim"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <div class="title-mask">
+        <h1 class="title">AnimeVietsub</h1>
+      </div>
+
+      <!-- Description -->
+      <div class="desc-mask">
+        <p class="description">Xem anime mượt mà, tối giản, không quảng cáo trên Android với trải nghiệm kính lỏng tinh tế.</p>
+      </div>
+
+      <!-- Direct Release APK CTA -->
+      <div class="cta-wrap">
+        <button class="cta-btn" id="downloadBtn" type="button" data-state="idle">
+          <span class="cta-sheen" aria-hidden="true"></span>
+          <span class="cta-icon" aria-hidden="true">
+            <svg class="ic-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v12" />
+              <path d="m7 11 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <svg class="ic-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 3a9 9 0 0 1 9 9" />
+            </svg>
+            <svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <span class="cta-label" id="ctaLabel">Tải APK</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const REPO = 'dev-hkm/anime-glass-ui';
+      const FALLBACK_APK_URL = 'https://github.com/' + REPO + '/releases/latest/download/AnimeVietsub-v1.2.3-glass-menus-instant-tabs-haptics.apk';
+      const API_LATEST = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+
+      const btn = document.getElementById('downloadBtn');
+      const label = document.getElementById('ctaLabel');
+      const iconTilt = document.getElementById('iconTilt');
+      const iconShell = document.getElementById('iconShell');
+      const iconGlare = document.getElementById('iconGlare');
+
+      let latestUrl = FALLBACK_APK_URL;
+      let latestTag = 'v1.2.3';
+
+      // Pre-resolve the newest GitHub Release APK automatically
+      fetch(API_LATEST, { headers: { Accept: 'application/vnd.github+json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data || !Array.isArray(data.assets)) return;
+          const apk = data.assets.find((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'));
+          if (apk && apk.browser_download_url) {
+            latestUrl = apk.browser_download_url;
+          }
+          if (data.tag_name) {
+            latestTag = data.tag_name;
+            if (btn.dataset.state === 'idle') {
+              label.textContent = 'Tải APK · ' + latestTag;
+            }
+          }
+        })
+        .catch(() => {});
+
+      function triggerDownload(url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.rel = 'noopener noreferrer';
+        a.download = '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      btn.addEventListener('click', () => {
+        if (btn.dataset.state === 'loading') return;
+        btn.dataset.state = 'loading';
+        label.textContent = 'Đang tải ' + latestTag + '...';
+
+        triggerDownload(latestUrl);
+
+        setTimeout(() => {
+          btn.dataset.state = 'done';
+          label.textContent = 'Đã bắt đầu tải';
+        }, 700);
+
+        setTimeout(() => {
+          btn.dataset.state = 'idle';
+          label.textContent = 'Tải APK · ' + latestTag;
+        }, 3200);
+      });
+
+      // Playful tactile bounce on icon tap
+      iconTilt.addEventListener('click', () => {
+        iconShell.classList.remove('icon-bounce');
+        void iconShell.offsetWidth;
+        iconShell.classList.add('icon-bounce');
+      });
+
+      // Silky 120fps damped spring pointer tilt & magnetic CTA pull
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
+        let tx = 0, ty = 0;
+        let cx = 0, cy = 0;
+        let bx = 0, by = 0;
+        let btx = 0, bty = 0;
+        let rafId = null;
+
+        function animate() {
+          cx += (tx - cx) * 0.085;
+          cy += (ty - cy) * 0.085;
+          bx += (btx - bx) * 0.12;
+          by += (bty - by) * 0.12;
+
+          iconTilt.style.transform =
+            'rotateX(' + (cy * -14).toFixed(2) + 'deg) rotateY(' + (cx * 14).toFixed(2) + 'deg) translate3d(' + (cx * 8).toFixed(2) + 'px, ' + (cy * 6).toFixed(2) + 'px, 0)';
+          iconGlare.style.setProperty('--mx', (50 + cx * 38).toFixed(1) + '%');
+          iconGlare.style.setProperty('--my', (35 + cy * 38).toFixed(1) + '%');
+
+          btn.style.transform = 'translate3d(' + bx.toFixed(2) + 'px, ' + by.toFixed(2) + 'px, 0)';
+
+          if (
+            Math.abs(tx - cx) > 0.001 ||
+            Math.abs(ty - cy) > 0.001 ||
+            Math.abs(btx - bx) > 0.01 ||
+            Math.abs(bty - by) > 0.01
+          ) {
+            rafId = requestAnimationFrame(animate);
+          } else {
+            rafId = null;
+          }
+        }
+
+        function kick() {
+          if (rafId === null) rafId = requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('pointermove', (e) => {
+          const w = window.innerWidth || 1;
+          const h = window.innerHeight || 1;
+          tx = (e.clientX / w - 0.5) * 2;
+          ty = (e.clientY / h - 0.5) * 2;
+
+          const rect = btn.getBoundingClientRect();
+          const dx = e.clientX - (rect.left + rect.width * 0.5);
+          const dy = e.clientY - (rect.top + rect.height * 0.5);
+          const dist = Math.hypot(dx, dy);
+          if (dist < 160) {
+            const pull = (1 - dist / 160);
+            btx = dx * 0.14 * pull;
+            bty = dy * 0.22 * pull;
+          } else {
+            btx = 0;
+            bty = 0;
+          }
+          kick();
+        }, { passive: true });
+
+        window.addEventListener('pointerleave', () => {
+          tx = 0; ty = 0; btx = 0; bty = 0;
+          kick();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
